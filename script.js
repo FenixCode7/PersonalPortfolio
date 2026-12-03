@@ -174,20 +174,15 @@
           name: data.name.trim(),
           email: data.email.trim(),
           message: data.message.trim(),
-          _replyto: data.email.trim(),
-          _subject: `Portfolio: new message from ${data.name.trim()}`,
-          _template: 'table',
-          _captcha: 'false',
+          _honey: data._honey,
         }),
       });
       const out = await res.json().catch(() => ({}));
-      if (res.ok && String(out.success) === 'true') {
+      if (res.ok && out.ok) {
         setStatus('Sent. Thanks, I\'ll get back to you soon.', 'ok');
         form.reset();
-      } else if (/activat/i.test(out.message || '')) {
-        setStatus(`The inbox isn't switched on yet. Please ${fallback.replace(/^or /, '')} for now.`, 'err');
       } else {
-        throw new Error(out.message || `Request failed (${res.status})`);
+        throw new Error(out.error || `Request failed (${res.status})`);
       }
     } catch (err) {
       setStatus(`Couldn't send: ${String(err.message).replace(/</g, '&lt;')}. ${fallback}.`, 'err');
